@@ -1110,23 +1110,23 @@ Si vous exploitez un crawler, un moissonneur, un système d'IA ou tout outil env
 Indiquez un en-tête `User-Agent` explicite et stable incluant le nom de votre application, sa version, une URL de référence et une adresse de contact :
 
 ```text
-NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)
+NomApplication/1.0 (+https://exemple.org; contact@exemple.org)
 ```
 
 Cela permet à notre équipe d'identifier l'origine du trafic et de vous contacter en cas d'anomalie plutôt que de bloquer aveuglément vos requêtes.
 
 ```bash
 # Exemple curl
-curl "[https://infoscience.epfl.ch/server/api/core/items/](https://infoscience.epfl.ch/server/api/core/items/){{uuid}}" \
+curl "https://infoscience.epfl.ch/server/api/core/items/{uuid}" \
   -H 'accept: application/json' \
-  -H 'User-Agent: NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)'
+  -H 'User-Agent: NomApplication/1.0 (+https://exemple.org; contact@exemple.org)'
 ```
 
 ```python
 # Exemple Python (requests)
 HEADERS = {
     "accept": "application/json",
-    "User-Agent": "NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)",
+    "User-Agent": "NomApplication/1.0 (+https://exemple.org; contact@exemple.org)",
 }
 ```
 
