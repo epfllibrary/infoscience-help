@@ -1093,4 +1093,61 @@ Référence complète : [Profil d'application des métadonnées](metadata-profil
 
 ---
 
+## Accès automatisé responsable
+
+Si vous exploitez un crawler, un moissonneur, un système d'IA ou tout outil envoyant un grand nombre de requêtes, merci de ne pas parcourir directement les pages HTML du site. Utilisez les interfaces dédiées afin de préserver la disponibilité d'Infoscience pour l'ensemble des utilisateur·trices.
+
+### Choisir le bon service
+
+| Besoin | Service recommandé | Accès |
+|---|---|---|
+| Moissonnage de métadonnées à grande échelle | **OAI-PMH** (`https://infoscience.epfl.ch/server/oai/openaire4`) | Public, sans authentification |
+| Intégrations, requêtes ciblées, fichiers et relations CRIS | **API REST** (`https://infoscience.epfl.ch/server/api`) | Public pour les ressources ouvertes ; [token personnel](#token-bearer) pour les membres EPFL |
+| Extraction massive ou workflow institutionnel récurrent | **Compte de service / accompagnement** | Sur demande à [infoscience@epfl.ch](mailto:infoscience@epfl.ch) |
+
+### Identifier votre outil (`User-Agent`)
+
+Indiquez un en-tête `User-Agent` explicite et stable incluant le nom de votre application, sa version, une URL de référence et une adresse de contact :
+
+```text
+NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)
+```
+
+Cela permet à notre équipe d'identifier l'origine du trafic et de vous contacter en cas d'anomalie plutôt que de bloquer aveuglément vos requêtes.
+
+```bash
+# Exemple curl
+curl "[https://infoscience.epfl.ch/server/api/core/items/](https://infoscience.epfl.ch/server/api/core/items/){{uuid}}" \
+  -H 'accept: application/json' \
+  -H 'User-Agent: NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)'
+```
+
+```python
+# Exemple Python (requests)
+HEADERS = {
+    "accept": "application/json",
+    "User-Agent": "NomApplication/1.0 (+[https://exemple.org](https://exemple.org); contact@exemple.org)",
+}
+```
+
+!!! note "User-Agent génériques"
+    Évitez les valeurs par défaut (`curl/...`, `python-requests/...`) pour les scripts à fort volume : elles rendent l'identification du trafic impossible et exposent davantage vos requêtes aux mesures de protection automatisées.
+
+### Limiter l'impact et gérer les erreurs HTTP 429
+
+- **Privilégiez le moissonnage incrémental** avec `lastModified` plutôt que de re-télécharger l'ensemble du dépôt à chaque exécution (voir [Moissonnage incrémental](#moissonnage-incremental)).
+- **Réduisez le nombre d'appels** en utilisant `size=100` (maximum autorisé) et le paramètre [`embed`](#integration-de-ressources-liees-embed) pour récupérer métadonnées, fichiers et métriques en une seule requête.
+- **Échelonnez vos requêtes** : évitez le parallélisme agressif et planifiez les traitements lourds en dehors des heures de pointe (soirées, week-ends).
+- **En cas de réponse `HTTP 429 Too Many Requests`** : interrompez temporairement les appels, respectez l'en-tête `Retry-After` s'il est présent, et appliquez un délai progressif (*exponential backoff*) avant de réessayer.
+
+### Licences et réutilisation
+
+- **Métadonnées :** publiées sous licence [CC0](https://creativecommons.org/publicdomain/zero/1.0/), librement réutilisables sans restriction.
+- **Textes intégraux (bitstreams) :** soumis au droit d'auteur et à leur licence propre. Vérifiez le champ `oaire.licenseCondition` avant tout téléchargement ou traitement automatisé (text and data mining).
+
+!!! tip "Besoin d'un accès à grande échelle ?"
+    Contactez [infoscience@epfl.ch](mailto:infoscience@epfl.ch) en décrivant votre cas d'usage (volume estimé, fréquence, format souhaité). Nous étudierons avec vous la solution la plus adaptée.
+
+---
+
 [Retour à l'accueil de l'Aide](index.fr.md)
