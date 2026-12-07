@@ -1089,8 +1089,8 @@ Référence complète : [Profil d'application des métadonnées](metadata-profil
 - **Ne divulguez jamais votre token** — utilisez des variables d'environnement ou des fichiers `.env` (ne jamais committer dans git).
 - **Utilisez `organizationHierarchy_authority`** pour les requêtes à l'échelle d'une faculté — couvre toutes les unités de la hiérarchie.
 - **Les métadonnées sont CC0** — réutilisation libre. Pour les bitstreams, vérifiez `oaire.licenseCondition` avant tout téléchargement en masse — les fichiers sous copyright peuvent restreindre le text and data mining.
-- **Respectez la charge de la plateforme** — planifiez les moissonnages en dehors des heures de pointe (soirées, week-ends).
-
+- **Respectez la charge de la plateforme** — planifiez les moissonnages en dehors des heures de pointe (soirées, week-ends) et suivez les recommandations de la section [Accès automatisé responsable](#acces-automatise-responsable).
+  
 ---
 
 ## Accès automatisé responsable
