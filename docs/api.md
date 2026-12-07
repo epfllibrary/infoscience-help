@@ -1121,16 +1121,16 @@ This allows our team to identify the source of traffic and contact you if an iss
 
 ```bash
 # curl example
-curl "[https://infoscience.epfl.ch/server/api/core/items/](https://infoscience.epfl.ch/server/api/core/items/){{uuid}}" \
+curl "https://infoscience.epfl.ch/server/api/core/items/{uuid}" \
   -H 'accept: application/json' \
-  -H 'User-Agent: AppName/1.0 (+[https://example.org](https://example.org); contact@example.org)'
+  -H 'User-Agent: AppName/1.0 (+https://example.org; contact@example.org)'
 ```
 
 ```python
 # Python example (requests)
 HEADERS = {
     "accept": "application/json",
-    "User-Agent": "AppName/1.0 (+[https://example.org](https://example.org); contact@example.org)",
+    "User-Agent": "AppName/1.0 (+https://example.org; contact@example.org)",
 }
 ```
 
