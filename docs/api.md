@@ -1093,7 +1093,64 @@ Full index reference: [Metadata Application Profile](metadata-profile.md) · [Da
 - **Never expose your token** — use environment variables or `.env` files (never commit to git).
 - **Use `organizationHierarchy_authority`** for faculty-wide queries — it covers all units in the hierarchy.
 - **Metadata is CC0** — reuse freely. For file bitstreams, check `oaire.licenseCondition` before bulk download — copyrighted files may restrict text and data mining.
-- **Respect platform load** — schedule bulk harvesting during off-peak hours (evenings, weekends).
+- **Respect platform load** — schedule bulk harvesting during off-peak hours (evenings, weekends) and follow the guidelines in [Responsible automated access](#responsible-automated-access).
+  
+---
+
+## Responsible automated access
+
+If you operate a crawler, harvester, AI system, or any tool sending a large number of requests, please do not scrape the website's HTML pages directly. Use the dedicated interfaces below to keep Infoscience available and responsive for all users.
+
+### Choosing the right service
+
+| Use case | Recommended service | Access |
+|---|---|---|
+| Large-scale metadata harvesting | **OAI-PMH** (`https://infoscience.epfl.ch/server/oai/openaire4`) | Public, no authentication required |
+| Integrations, targeted queries, files, and CRIS relations | **REST API** (`https://infoscience.epfl.ch/server/api`) | Public for open resources; [personal token](#bearer-token) for EPFL members |
+| Bulk extraction or recurring institutional workflows | **Service account / support** | On request at [infoscience@epfl.ch](mailto:infoscience@epfl.ch) |
+
+### Identifying your client (`User-Agent`)
+
+Send a clear, stable `User-Agent` header containing your application name, version, a reference URL, and a contact email address:
+
+```text
+AppName/1.0 (+[https://example.org](https://example.org); contact@example.org)
+```
+
+This allows our team to identify the source of traffic and contact you if an issue arises, rather than blindly blocking your requests.
+
+```bash
+# curl example
+curl "[https://infoscience.epfl.ch/server/api/core/items/](https://infoscience.epfl.ch/server/api/core/items/){{uuid}}" \
+  -H 'accept: application/json' \
+  -H 'User-Agent: AppName/1.0 (+[https://example.org](https://example.org); contact@example.org)'
+```
+
+```python
+# Python example (requests)
+HEADERS = {
+    "accept": "application/json",
+    "User-Agent": "AppName/1.0 (+[https://example.org](https://example.org); contact@example.org)",
+}
+```
+
+!!! note "Generic User-Agents"
+    Avoid default values (`curl/...`, `python-requests/...`) for high-volume scripts: they make traffic identification impossible and increase the likelihood of triggering automated protection measures.
+
+### Minimising load and handling HTTP 429 responses
+
+- **Prefer incremental harvesting** using `lastModified` instead of re-fetching the entire repository on each run (see [Incremental harvesting](#incremental-harvesting)).
+- **Reduce request counts** by using `size=100` (the API maximum) and the [`embed`](#embedding-related-resources) parameter to retrieve metadata, files, and metrics in a single call.
+- **Pace your requests** — avoid aggressive concurrency and schedule heavy jobs during off-peak hours (evenings, weekends).
+- **On `HTTP 429 Too Many Requests`** — pause requests, honour the `Retry-After` header if present, and back off exponentially before retrying.
+
+### Licenses and reuse
+
+- **Metadata:** published under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and freely reusable without restriction.
+- **Full-text files (bitstreams):** subject to copyright and individual licenses. Check `oaire.licenseCondition` before bulk downloading or automated processing (text and data mining).
+
+!!! tip "Need large-scale access?"
+    Contact [infoscience@epfl.ch](mailto:infoscience@epfl.ch) with details about your use case (estimated volume, frequency, desired format). We will work with you to find the most suitable approach.
 
 ---
 
